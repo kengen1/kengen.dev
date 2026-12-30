@@ -59,3 +59,26 @@ export const useBreakpointTrigger = (breakpoint: number): boolean => {
 
     return width <= breakpoint;
 };
+/**
+ * Measures an element's bounding rect, updating on resize.
+ * Replaces the unmaintained @reach/rect package.
+ */
+export const useRect = (
+    ref: React.RefObject<HTMLElement | null>,
+    { observe = true }: { observe?: boolean } = {},
+): DOMRect | null => {
+    const [rect, setRect] = useState<DOMRect | null>(null);
+    useIsomorphicLayoutEffect(() => {
+        if (!observe || !ref.current) return;
+        const measure = () => setRect(ref.current?.getBoundingClientRect() ?? null);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(ref.current);
+        window.addEventListener("resize", measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", measure);
+        };
+    }, [ref, observe]);
+    return rect;
+};

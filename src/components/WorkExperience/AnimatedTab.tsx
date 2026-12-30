@@ -1,8 +1,6 @@
-import { useRect } from "@reach/rect";
-import { Tab, useTabsContext } from "@reach/tabs";
 import Image from "next/image";
 import React, { useContext } from "react";
-import { useIsomorphicLayoutEffect } from "@/hooks/window";
+import { useIsomorphicLayoutEffect, useRect } from "@/hooks/window";
 import { AnimatedContext, HORIZONTAL_PADDING } from "./AnimatedTabGroup";
 import styles from "./AnimatedTabs.module.scss";
 
@@ -22,16 +20,13 @@ const AnimatedTab: React.FC<Props> = ({
     popupImage,
     children,
 }) => {
-    // get the currently selected index from useTabsContext
-    const { selectedIndex } = useTabsContext();
+    const animatedContext = useContext(AnimatedContext);
+    const selectedIndex = animatedContext?.selectedIndex ?? 0;
     const isSelected = selectedIndex === index;
 
     // measure the size of our element, only listen to rect if active
-    const ref = React.useRef<any>(null);
+    const ref = React.useRef<HTMLButtonElement>(null);
     const rect = useRect(ref, { observe: isSelected });
-
-    // get the style changing function from context
-    const animatedContext = useContext(AnimatedContext);
 
     // callup to set styles whenever we're active
     useIsomorphicLayoutEffect(() => {
@@ -58,12 +53,16 @@ const AnimatedTab: React.FC<Props> = ({
                     <Image
                         src={popupImage.src}
                         alt={popupImage.alt}
-                        layout="fill"
-                        objectFit="contain"
+                        fill
+                        style={{ objectFit: "contain" }}
                     />
                 </div>
             )}
-            <Tab
+            <button
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => animatedContext?.setSelectedIndex(index)}
                 ref={ref}
                 className={`${styles.tab} ${isSelected && styles.currentTab}`}
                 style={{
@@ -72,7 +71,7 @@ const AnimatedTab: React.FC<Props> = ({
                 }}
             >
                 {children}
-            </Tab>
+            </button>
         </>
     );
 };

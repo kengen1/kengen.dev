@@ -1,30 +1,30 @@
-import { useRect } from "@reach/rect";
-import { Tabs } from "@reach/tabs";
 import React, { Dispatch, SetStateAction } from "react";
-import { useBreakpointTrigger } from "@/hooks/window";
+import { useBreakpointTrigger, useRect } from "@/hooks/window";
 import styles from "./AnimatedTabs.module.scss";
 
 export const HORIZONTAL_PADDING = 8;
 export const AnimatedContext =
     React.createContext<{
         setActiveRect: Dispatch<SetStateAction<any>>;
+        selectedIndex: number;
+        setSelectedIndex: Dispatch<SetStateAction<number>>;
     } | null>(null);
 
-    interface Props {
-        children: React.ReactNode; // Allows broader types for children, fixing the error
-        defaultIndex?: number;
-        style?: React.CSSProperties;
-    }
+interface Props {
+    children: React.ReactNode;
+    defaultIndex?: number;
+    style?: React.CSSProperties;
+}
 
 const AnimatedTabGroup: React.FC<Props> = ({
     children,
-    defaultIndex,
+    defaultIndex = 0,
     style,
 }) => {
-    // some state to store the position we want to animate to
     const [activeRect, setActiveRect] = React.useState<any>(null);
+    const [selectedIndex, setSelectedIndex] = React.useState(defaultIndex);
     const isScreenLg = !useBreakpointTrigger(992);
-    const ref = React.useRef<any>(null);
+    const ref = React.useRef<HTMLDivElement>(null);
     const rect = useRect(ref);
 
     const horizontalLeftOffset =
@@ -38,13 +38,11 @@ const AnimatedTabGroup: React.FC<Props> = ({
         (activeRect && activeRect.height);
 
     return (
-        // put the function to change the styles on context so an active Tab
-        // can call it, then style it up
-        <AnimatedContext.Provider value={{ setActiveRect }}>
-            {/* make sure to forward style since we're wrapping Tabs */}
-            <Tabs
+        <AnimatedContext.Provider
+            value={{ setActiveRect, selectedIndex, setSelectedIndex }}
+        >
+            <div
                 ref={ref}
-                defaultIndex={defaultIndex}
                 style={{ ...style, position: "relative" }}
                 className={styles.animatedTabGroup}
             >
@@ -63,7 +61,7 @@ const AnimatedTabGroup: React.FC<Props> = ({
                     }}
                 />
                 {children}
-            </Tabs>
+            </div>
         </AnimatedContext.Provider>
     );
 };

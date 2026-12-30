@@ -23,8 +23,8 @@ const ImageGallery: React.FC<Props> = ({ images, width, height }) => {
                     >
                         <Image
                             src={img.src}
-                            layout="fill"
-                            objectFit="cover"
+                            fill
+                            style={{ objectFit: "cover" }}
                             alt={img.alt}
                         />
                     </div>
