@@ -12,7 +12,7 @@ interface GLTFResult {
   materials: Record<string, THREE.Material>;
 }
 
-export default function Macbook(props: JSX.IntrinsicElements["group"]) {
+export default function Macbook(props: React.JSX.IntrinsicElements["group"]) {
   const group = useRef<THREE.Group>(null!);
   const { nodes, materials } = useGLTF(
     "/models/mac-draco.glb"

@@ -23,8 +23,8 @@ const ProjectCard: React.FC<Props> = ({ project }) => {
                 <Image
                     src={project.imageUrl}
                     alt={`${project.title} thumbnail`}
-                    layout="fill"
-                    objectFit="cover"
+                    fill
+                    style={{ objectFit: "cover" }}
                 />
             </div>
             <div className={styles.details}>

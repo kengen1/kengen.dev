@@ -14,8 +14,8 @@ const EducationItem: React.FC<Props> = ({ education }) => {
                 <div className={styles.institutionLogo}>
                     <Image
                         src="/icons/companies/wsu.png"
-                        layout="fill"
-                        objectFit="contain"
+                        fill
+                        style={{ objectFit: "contain" }}
                         alt="Institution logo"
                     />
                 </div>
